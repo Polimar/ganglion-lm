@@ -1,0 +1,20 @@
+{"question": "What is entropy in thermodynamics?", "answer": "Entropy measures the disorder or number of microstates in a system. It tends to increase in isolated systems.", "weight": 1.0, "tags": ["physics", "thermodynamics"]}
+{"question": "Explain the second law of thermodynamics.", "answer": "The total entropy of an isolated system never decreases over time.", "weight": 1.0, "tags": ["physics"]}
+{"question": "How does a heat pump work?", "answer": "A heat pump transfers heat from a colder space to a warmer one using a refrigeration cycle and external work.", "weight": 0.9, "tags": ["physics", "engineering"]}
+{"question": "What is the ideal gas law?", "answer": "PV = nRT relates pressure, volume, amount of substance, and temperature for an ideal gas.", "weight": 1.0, "tags": ["physics", "chemistry"]}
+{"question": "How do I make carbonara?", "answer": "Toss hot pasta with guanciale, pecorino, eggs, and black pepper off the heat to create a creamy sauce without scrambling.", "weight": 1.0, "tags": ["cooking", "italian"]}
+{"question": "What is the difference between baking and roasting?", "answer": "Both use dry heat in an oven; roasting often implies higher heat and fat on the surface of food.", "weight": 0.8, "tags": ["cooking"]}
+{"question": "How long should I boil pasta al dente?", "answer": "Follow package time minus 1 minute and taste; al dente means firm to the bite.", "weight": 0.7, "tags": ["cooking"]}
+{"question": "How do I write a Python function?", "answer": "Use def name(args): followed by an indented body. Return a value with return if needed.", "weight": 1.0, "tags": ["programming", "python"]}
+{"question": "What is a REST API?", "answer": "A REST API exposes resources over HTTP using verbs like GET, POST, PUT, DELETE with stateless requests.", "weight": 1.0, "tags": ["programming", "web"]}
+{"question": "How do I handle errors in Rust?", "answer": "Use Result<T, E> for recoverable errors and the ? operator to propagate them.", "weight": 1.0, "tags": ["programming", "rust"]}
+{"question": "What is gRPC?", "answer": "gRPC is a high-performance RPC framework that uses HTTP/2 and Protocol Buffers for service communication.", "weight": 0.9, "tags": ["programming", "distributed"]}
+{"question": "What causes inflation in economics?", "answer": "Inflation is a sustained rise in the general price level, often driven by demand, costs, or monetary expansion.", "weight": 1.0, "tags": ["economics"]}
+{"question": "What is GDP?", "answer": "Gross Domestic Product measures the total monetary value of goods and services produced in a country over a period.", "weight": 1.0, "tags": ["economics"]}
+{"question": "Who wrote Hamlet?", "answer": "William Shakespeare wrote Hamlet, a tragedy about the Prince of Denmark.", "weight": 1.0, "tags": ["literature", "history"]}
+{"question": "When did World War II end in Europe?", "answer": "World War II in Europe ended with Germany's surrender in May 1945.", "weight": 1.0, "tags": ["history"]}
+{"question": "What is photosynthesis?", "answer": "Plants convert light energy, water, and CO2 into glucose and oxygen using chlorophyll.", "weight": 1.0, "tags": ["biology"]}
+{"question": "What is DNA?", "answer": "DNA is a molecule that encodes genetic instructions for the development and function of living organisms.", "weight": 1.0, "tags": ["biology"]}
+{"question": "How does thermodynamics apply to microwave ovens?", "answer": "Microwaves excite water molecules, increasing internal energy and heating food through dielectric heating.", "weight": 1.2, "tags": ["physics", "cooking"]}
+{"question": "How do I deploy a Docker container?", "answer": "Build an image with docker build, then run it with docker run mapping ports and volumes as needed.", "weight": 0.9, "tags": ["programming", "devops"]}
+{"question": "What is a mixture of experts in machine learning?", "answer": "A MoE model routes each input to a subset of expert sub-networks, activating only part of the total parameters.", "weight": 1.5, "tags": ["machine-learning", "programming"]}

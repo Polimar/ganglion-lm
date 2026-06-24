@@ -1,0 +1,24 @@
+# Reference topology: 6 consumer nodes, 1 replica per shard (no HA).
+# Use this for the initial 6× i3 cluster.
+
+training:
+  mode: single_gpu
+  gpu: true
+
+deployment:
+  shards: 6
+  replicas: 1
+  min_nodes: 6
+  total_nodes: 6
+
+model:
+  base_architecture: moe_semantic
+  experts_per_layer: 6
+  active_experts_per_token: 2
+  hidden_dim: 4096
+  layers: 32
+  vocab_size: 32000
+
+data:
+  format: qa_weighted
+  balance: semantic_equidistant

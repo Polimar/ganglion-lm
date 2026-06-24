@@ -1,0 +1,33 @@
+# Reference topology: 24 nodes, 6 logical shards × 4 replicas (HA).
+# Each shard has 1 primary + 3 myelin replicas on distinct physical nodes.
+
+training:
+  mode: single_gpu
+  gpu: true
+
+deployment:
+  shards: 6
+  replicas: 4
+  min_nodes: 6
+  total_nodes: 24
+
+model:
+  base_architecture: moe_semantic
+  experts_per_layer: 6
+  active_experts_per_token: 2
+  hidden_dim: 4096
+  layers: 32
+  vocab_size: 32000
+
+data:
+  format: qa_weighted
+  balance: semantic_equidistant
+
+ha:
+  health_check_interval_secs: 5
+  inference_timeout_ms: 500
+  fallback_order:
+    - primary
+    - replica
+    - semantic_neighbor
+    - trunk_only
