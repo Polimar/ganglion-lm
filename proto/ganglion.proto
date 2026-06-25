@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package ganglion;
+
+// A Soma is a worker node holding one semantic expert (shard). It stays dormant
+// until the Thalamus routes a query to it (Activate).
+service Soma {
+  // Wake the soma for a query and return its best in-domain answer.
+  rpc Activate(ActivateRequest) returns (ActivateResponse);
+  // Liveness/readiness probe used by the thalamus and `ganglion doctor`.
+  rpc Health(HealthRequest) returns (HealthResponse);
+}
+
+message ActivateRequest {
+  string query = 1;
+  // Maximum number of in-shard records to consider (top-k retrieval).
+  uint32 top_k = 2;
+}
+
+message ActivateResponse {
+  uint32 shard_id = 1;
+  string answer = 2;
+  // Synaptic strength: cosine similarity * record weight.
+  float confidence = 3;
+  // Raw cosine similarity between query and matched record.
+  float similarity = 4;
+  string matched_question = 5;
+  repeated string tags = 6;
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  uint32 shard_id = 1;
+  uint32 records = 2;
+  bool ready = 3;
+}

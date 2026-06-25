@@ -19,10 +19,9 @@ venv/
 dist/
 build/
 
-# Rust (future)
+# Rust
 /target/
 **/*.rs.bk
-Cargo.lock
 
 # ML artifacts (future)
 checkpoints/
@@ -40,3 +39,6 @@ deploy_map.yaml
 
 # Snapshots / local tooling
 .snapshots/
+
+# ganglion runtime (soma logs + pids)
+run/
