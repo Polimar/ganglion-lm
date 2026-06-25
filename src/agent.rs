@@ -70,9 +70,14 @@ pub async fn run(package: &Path, shard_id: u32, port: u16) -> Result<()> {
         );
     }
     let records = shard.records.len();
-    let service = SomaService { vocab, shard: Arc::new(shard) };
+    let service = SomaService {
+        vocab,
+        shard: Arc::new(shard),
+    };
 
-    let addr: SocketAddr = format!("127.0.0.1:{port}").parse().context("invalid address")?;
+    let addr: SocketAddr = format!("127.0.0.1:{port}")
+        .parse()
+        .context("invalid address")?;
     tracing::info!(shard_id, records, %addr, "soma online (dormant, awaiting activation)");
 
     tonic::transport::Server::builder()

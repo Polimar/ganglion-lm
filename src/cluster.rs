@@ -30,13 +30,7 @@ fn one() -> u32 {
 
 /// Generate a deploy map from a topology file: one primary + N-1 replicas per
 /// shard, each bound to a distinct localhost port starting at `base_port`.
-pub fn init(
-    topology: &Path,
-    package: &str,
-    out: &Path,
-    base_port: u16,
-    host: &str,
-) -> Result<()> {
+pub fn init(topology: &Path, package: &str, out: &Path, base_port: u16, host: &str) -> Result<()> {
     let raw = std::fs::read_to_string(topology)
         .with_context(|| format!("reading topology {}", topology.display()))?;
     let topo: TopoFile = serde_yaml::from_str(&raw).context("parsing topology YAML")?;
@@ -49,7 +43,12 @@ pub fn init(
         for replica in 0..replicas {
             nodes.push(NodeEntry {
                 shard_id,
-                role: if replica == 0 { ROLE_PRIMARY } else { ROLE_REPLICA }.to_string(),
+                role: if replica == 0 {
+                    ROLE_PRIMARY
+                } else {
+                    ROLE_REPLICA
+                }
+                .to_string(),
                 host: host.to_string(),
                 port,
             });
@@ -57,7 +56,10 @@ pub fn init(
         }
     }
 
-    let map = DeployMap { package: package.to_string(), nodes };
+    let map = DeployMap {
+        package: package.to_string(),
+        nodes,
+    };
     map.save(out)?;
     println!(
         "wrote deploy map for {} shards x {} replicas ({} somas) -> {}",
@@ -75,7 +77,10 @@ pub fn deploy(map_path: &Path, run_dir: &Path) -> Result<()> {
     let map = DeployMap::load(map_path)?;
     let package = PathBuf::from(&map.package);
     if !package.join("manifest.json").exists() {
-        bail!("package {} has no manifest.json (run export first)", package.display());
+        bail!(
+            "package {} has no manifest.json (run export first)",
+            package.display()
+        );
     }
     std::fs::create_dir_all(run_dir).context("creating run dir")?;
     let exe = std::env::current_exe().context("locating ganglion executable")?;
@@ -114,7 +119,11 @@ pub fn deploy(map_path: &Path, run_dir: &Path) -> Result<()> {
 
     let pid_file = run_dir.join("somas.pids");
     std::fs::write(&pid_file, pids.join("\n") + "\n").context("writing pid file")?;
-    println!("deployed {} somas; pids -> {}", map.nodes.len(), pid_file.display());
+    println!(
+        "deployed {} somas; pids -> {}",
+        map.nodes.len(),
+        pid_file.display()
+    );
     println!("stop them with: kill $(cat {})", pid_file.display());
     Ok(())
 }
@@ -144,15 +153,27 @@ pub async fn doctor(package: &Path, map: Option<&Path>) -> Result<()> {
             );
             if let Some(v) = &vocab {
                 if v.dim() != m.vocab_dim {
-                    println!("  [FAIL] vocab dim {} != manifest vocab_dim {}", v.dim(), m.vocab_dim);
+                    println!(
+                        "  [FAIL] vocab dim {} != manifest vocab_dim {}",
+                        v.dim(),
+                        m.vocab_dim
+                    );
                     ok = false;
                 }
             }
             for s in &m.shards {
                 if m.shard_path(s).exists() {
-                    println!("    [ok] shard {:02} ({} records) [{}]", s.shard_id, s.size, s.tags.join(", "));
+                    println!(
+                        "    [ok] shard {:02} ({} records) [{}]",
+                        s.shard_id,
+                        s.size,
+                        s.tags.join(", ")
+                    );
                 } else {
-                    println!("    [FAIL] shard {:02} file missing: {}", s.shard_id, s.path);
+                    println!(
+                        "    [FAIL] shard {:02} file missing: {}",
+                        s.shard_id, s.path
+                    );
                     ok = false;
                 }
             }
@@ -175,7 +196,11 @@ pub async fn doctor(package: &Path, map: Option<&Path>) -> Result<()> {
             let endpoint = node.endpoint();
             let probe = async {
                 let mut client = SomaClient::connect(endpoint).await.ok()?;
-                client.health(HealthRequest {}).await.ok().map(|r| r.into_inner())
+                client
+                    .health(HealthRequest {})
+                    .await
+                    .ok()
+                    .map(|r| r.into_inner())
             };
             match tokio::time::timeout(Duration::from_millis(800), probe).await {
                 Ok(Some(h)) => println!(
@@ -183,7 +208,10 @@ pub async fn doctor(package: &Path, map: Option<&Path>) -> Result<()> {
                     node.host, node.port, h.shard_id, node.role, h.records
                 ),
                 _ => {
-                    println!("  [FAIL] {}:{} shard {} ({}) unreachable", node.host, node.port, node.shard_id, node.role);
+                    println!(
+                        "  [FAIL] {}:{} shard {} ({}) unreachable",
+                        node.host, node.port, node.shard_id, node.role
+                    );
                     ok = false;
                 }
             }
@@ -200,7 +228,13 @@ pub async fn doctor(package: &Path, map: Option<&Path>) -> Result<()> {
 
 fn which_python() -> Option<String> {
     for cand in ["python3", "python"] {
-        if Command::new(cand).arg("--version").stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok() {
+        if Command::new(cand)
+            .arg("--version")
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .is_ok()
+        {
             return Some(cand.to_string());
         }
     }

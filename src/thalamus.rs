@@ -42,7 +42,13 @@ impl Thalamus {
         let manifest = Manifest::load(package)?;
         let router = Router::from_manifest(&manifest);
         let model_name = format!("ganglion-{}shards", manifest.num_shards);
-        Ok(Self { vocab, router, deploy, model_name, top_k })
+        Ok(Self {
+            vocab,
+            router,
+            deploy,
+            model_name,
+            top_k,
+        })
     }
 
     /// Ask one shard's somas (primary then replicas) for an answer.
@@ -161,7 +167,10 @@ struct ChatResponse {
 }
 
 fn now_unix() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
 }
 
 fn last_user_prompt(messages: &[ChatMessage]) -> Option<&str> {
@@ -183,7 +192,11 @@ async fn chat_completions(
     let top_k = req.top_k.unwrap_or(state.top_k).max(1);
 
     let merged = state.infer(&prompt, top_k).await;
-    let model = if req.model.is_empty() { state.model_name.clone() } else { req.model };
+    let model = if req.model.is_empty() {
+        state.model_name.clone()
+    } else {
+        req.model
+    };
 
     let (content, meta, finish) = match merged {
         Some(m) => {
@@ -210,7 +223,11 @@ async fn chat_completions(
         }
         None => (
             "No soma had sufficient confidence to answer this query.".to_string(),
-            GanglionMeta { winner_shard: None, confidence: 0.0, activated: vec![] },
+            GanglionMeta {
+                winner_shard: None,
+                confidence: 0.0,
+                activated: vec![],
+            },
             "stop",
         ),
     };
@@ -224,7 +241,10 @@ async fn chat_completions(
         model,
         choices: vec![Choice {
             index: 0,
-            message: RespMessage { role: "assistant".to_string(), content },
+            message: RespMessage {
+                role: "assistant".to_string(),
+                content,
+            },
             finish_reason: finish.to_string(),
         }],
         usage: Usage {
@@ -283,11 +303,16 @@ pub async fn run(
 ) -> Result<()> {
     let top_k = top_k.unwrap_or(DEFAULT_TOP_K);
     let state = Arc::new(Thalamus::load(package, deploy, top_k)?);
-    let addr: SocketAddr =
-        format!("{host}:{port}").parse().context("invalid thalamus listen address")?;
+    let addr: SocketAddr = format!("{host}:{port}")
+        .parse()
+        .context("invalid thalamus listen address")?;
     tracing::info!(%addr, model = %state.model_name, top_k, "thalamus listening (OpenAI API)");
 
-    let listener = tokio::net::TcpListener::bind(addr).await.context("binding thalamus port")?;
-    axum::serve(listener, app(state)).await.context("thalamus HTTP server failed")?;
+    let listener = tokio::net::TcpListener::bind(addr)
+        .await
+        .context("binding thalamus port")?;
+    axum::serve(listener, app(state))
+        .await
+        .context("thalamus HTTP server failed")?;
     Ok(())
 }

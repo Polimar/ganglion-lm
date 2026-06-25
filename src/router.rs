@@ -30,7 +30,10 @@ impl Router {
             .iter()
             .map(|s| (s.shard_id, s.centroid.clone()))
             .collect();
-        Self { centroids, floor: DEFAULT_SIMILARITY_FLOOR }
+        Self {
+            centroids,
+            floor: DEFAULT_SIMILARITY_FLOOR,
+        }
     }
 
     pub fn with_floor(mut self, floor: f64) -> Self {
@@ -44,10 +47,17 @@ impl Router {
         let mut scored: Vec<Route> = self
             .centroids
             .iter()
-            .map(|(id, centroid)| Route { shard_id: *id, score: cosine(query_vec, centroid) })
+            .map(|(id, centroid)| Route {
+                shard_id: *id,
+                score: cosine(query_vec, centroid),
+            })
             .filter(|r| r.score > self.floor)
             .collect();
-        scored.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap_or(std::cmp::Ordering::Equal));
+        scored.sort_by(|a, b| {
+            b.score
+                .partial_cmp(&a.score)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        });
         scored.truncate(top_k.max(1));
         scored
     }

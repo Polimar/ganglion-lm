@@ -41,8 +41,7 @@ impl DeployMap {
     pub fn load(path: &Path) -> Result<Self> {
         let raw = std::fs::read_to_string(path)
             .with_context(|| format!("reading deploy map {}", path.display()))?;
-        serde_yaml::from_str(&raw)
-            .with_context(|| format!("parsing deploy map {}", path.display()))
+        serde_yaml::from_str(&raw).with_context(|| format!("parsing deploy map {}", path.display()))
     }
 
     pub fn save(&self, path: &Path) -> Result<()> {
@@ -56,8 +55,11 @@ impl DeployMap {
 
     /// All somas for a shard, primary first then replicas (myelin fallback order).
     pub fn nodes_for_shard(&self, shard_id: u32) -> Vec<&NodeEntry> {
-        let mut nodes: Vec<&NodeEntry> =
-            self.nodes.iter().filter(|n| n.shard_id == shard_id).collect();
+        let mut nodes: Vec<&NodeEntry> = self
+            .nodes
+            .iter()
+            .filter(|n| n.shard_id == shard_id)
+            .collect();
         nodes.sort_by_key(|n| if n.is_primary() { 0 } else { 1 });
         nodes
     }

@@ -15,7 +15,11 @@ use clap::{Args, Parser, Subcommand};
 use ganglion::config::DeployMap;
 
 #[derive(Parser)]
-#[command(name = "ganglion", version, about = "Topology-aware distributed LLM (thalamus + somas).")]
+#[command(
+    name = "ganglion",
+    version,
+    about = "Topology-aware distributed LLM (thalamus + somas)."
+)]
 struct Cli {
     #[command(subcommand)]
     command: Cmd,
@@ -152,21 +156,43 @@ async fn main() -> Result<()> {
     match cli.command {
         Cmd::Partition(a) => run_python(
             "partition",
-            &["--data", &a.data, "--topology", &a.topology, "--out", &a.out],
+            &[
+                "--data",
+                &a.data,
+                "--topology",
+                &a.topology,
+                "--out",
+                &a.out,
+            ],
         ),
         Cmd::Train(a) => {
             if a.target != "all" {
                 bail!("Phase A only supports `train all` (got `{}`)", a.target);
             }
-            run_python("train", &["--topology", &a.topology, "--data", &a.data, "--out", &a.out])
+            run_python(
+                "train",
+                &[
+                    "--topology",
+                    &a.topology,
+                    "--data",
+                    &a.data,
+                    "--out",
+                    &a.out,
+                ],
+            )
         }
-        Cmd::Export(a) => {
-            run_python("export", &["--checkpoint", &a.checkpoint, "--output", &a.output])
-        }
+        Cmd::Export(a) => run_python(
+            "export",
+            &["--checkpoint", &a.checkpoint, "--output", &a.output],
+        ),
         Cmd::Cluster(a) => match a.command {
-            ClusterCommand::Init { topology, package, out, base_port, host } => {
-                cluster::init(&topology, &package, &out, base_port, &host)
-            }
+            ClusterCommand::Init {
+                topology,
+                package,
+                out,
+                base_port,
+                host,
+            } => cluster::init(&topology, &package, &out, base_port, &host),
         },
         Cmd::Deploy(a) => {
             if let Some(pkg) = &a.package {

@@ -2,7 +2,13 @@
 
 **Topology-aware distributed LLM — every node is a neuron.**
 
-> **Status: documentation-only release.** This repository contains the architecture spec, topology examples, and sample training data. No Rust/Python code, CLI, or build artifacts yet. See [Roadmap](#roadmap).
+> **Status: Phase A MVP.** The full pipeline is runnable end-to-end on consumer
+> hardware with **no GPU**: a Python training plane partitions a corpus into
+> semantic shards and exports a deployable artifact, and a Rust control/inference
+> plane (`ganglion`) serves it through gRPC somas behind an OpenAI-compatible API.
+> Phase A experts are TF-IDF **retrieval specialists**; Phase B will swap in real
+> LoRA/MoE experts behind the same artifact contract. See [Quickstart](#quickstart)
+> and [Roadmap](#roadmap).
 
 ganglion-lm is an open-source platform to **train, export, and serve** language models distributed across consumer machines. Unlike classic pipeline parallelism (every layer on every query), ganglion-lm trains **semantic experts** that activate only when a question matches their competence zone.
 
@@ -131,27 +137,50 @@ Heavy training runs on a **single GPU node**; consumer nodes (e.g. 6× i3, 16 GB
 
 ---
 
-## Planned workflow (not yet implemented)
+## Quickstart
 
 ```bash
-# Target CLI — coming in v0.1+
-
 git clone https://github.com/Polimar/ganglion-lm.git
 cd ganglion-lm
+
+# 1. Build the control/inference plane (Rust). The pinned toolchain auto-installs.
 cargo build --release
+export PATH="$PWD/target/release:$PATH"
 
-cd python && pip install -e ".[train]"
+# 2. Install the training plane (Python).
+pip install -e "./python[dev]"      # add --break-system-packages on PEP-668 systems
 
-cp topology/topology.6nodes.yaml topology.yaml
+# 3. Train: partition the corpus, build retrieval specialists, export an artifact.
+ganglion partition --data examples/corpus.sample.jsonl --topology topology/topology.6nodes.yaml --out data/
+ganglion train all  --topology topology/topology.6nodes.yaml --data data/ --out checkpoints/
+ganglion export     --checkpoint checkpoints/ --output artifacts/v1/
 
-ganglion partition --data examples/corpus.sample.jsonl --topology topology.yaml
-ganglion train all --topology topology.yaml --data data/
-ganglion export --checkpoint checkpoints/ --output artifacts/v1/
+# 4. Stand up the cluster: 6 somas + the thalamus.
+ganglion cluster init --topology topology/topology.6nodes.yaml --package artifacts/v1 --out deploy/6nodes.yaml
+ganglion deploy --map deploy/6nodes.yaml          # spawns one soma process per node
+ganglion doctor --package artifacts/v1 --map deploy/6nodes.yaml
+ganglion serve  --map deploy/6nodes.yaml --host 0.0.0.0 --port 11434
 
-ganglion cluster init --nodes 6
-ganglion deploy --package artifacts/v1/ --map deploy/6nodes.yaml
-ganglion serve --host 0.0.0.0 --port 11434
+# 5. Ask a question through the OpenAI-compatible API.
+curl -s localhost:11434/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"messages":[{"role":"user","content":"What is entropy in thermodynamics?"}]}' | jq
 ```
+
+The response carries a `ganglion` extension showing which somas fired:
+
+```json
+{
+  "choices": [{"message": {"role": "assistant",
+    "content": "Entropy measures the disorder or number of microstates ..."}}],
+  "ganglion": {"winner_shard": 1, "confidence": 0.58,
+    "activated": [{"shard_id": 1, "confidence": 0.58}, {"shard_id": 3, "confidence": 0.13}]}
+}
+```
+
+The training plane (`partition`/`train`/`export`) is Python and lives in
+[`python/`](python/); the cluster/inference plane is the Rust `ganglion` binary
+(see [`src/`](src/)). The unified CLI shells out to Python for the training steps.
 
 ---
 
@@ -175,12 +204,12 @@ With 24 PCs and 6 logical shards, each shard has **1 primary + 3 replicas**. If 
 ## Roadmap
 
 - [x] Architectural design and neuron paradigm
-- [ ] v0.1 — Rust cluster (agent, master, cli, doctor)
-- [ ] v0.2 — Semantic partition + data manifest
-- [ ] v0.3 — Phase A: LoRA specialists + query router
-- [ ] v0.4 — Distributed inference + OpenAI API
-- [ ] v0.5 — Phase B: unified MoE + shard export
-- [ ] v0.6 — HA replicas + fallback
+- [x] v0.1 — Rust cluster (agent, master/thalamus, cli, doctor)
+- [x] v0.2 — Semantic partition + data manifest
+- [x] v0.3 — Phase A: retrieval specialists + query router
+- [x] v0.4 — Distributed inference + OpenAI API
+- [ ] v0.5 — Phase B: unified MoE + shard export (real weights / safetensors)
+- [~] v0.6 — HA replicas + fallback (graceful degradation implemented; replica routing pending Phase B weights)
 
 ---
 

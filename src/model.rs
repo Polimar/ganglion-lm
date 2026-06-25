@@ -85,7 +85,11 @@ impl Vocab {
             );
         }
         let dim = parsed.idf.len();
-        Ok(Self { map: parsed.vocab, idf: parsed.idf, dim })
+        Ok(Self {
+            map: parsed.vocab,
+            idf: parsed.idf,
+            dim,
+        })
     }
 
     /// Dimensionality of the vector space.
@@ -162,9 +166,14 @@ impl Shard {
     pub fn best_match(&self, query_vec: &[f64]) -> Option<Match<'_>> {
         self.records
             .iter()
-            .map(|record| Match { record, similarity: cosine(query_vec, &record.vector) })
+            .map(|record| Match {
+                record,
+                similarity: cosine(query_vec, &record.vector),
+            })
             .max_by(|a, b| {
-                a.similarity.partial_cmp(&b.similarity).unwrap_or(std::cmp::Ordering::Equal)
+                a.similarity
+                    .partial_cmp(&b.similarity)
+                    .unwrap_or(std::cmp::Ordering::Equal)
             })
     }
 }
@@ -224,7 +233,10 @@ mod tests {
 
     #[test]
     fn tokenize_matches_python_rule() {
-        assert_eq!(tokenize("Hello, World! REST-API"), ["hello", "world", "rest", "api"]);
+        assert_eq!(
+            tokenize("Hello, World! REST-API"),
+            ["hello", "world", "rest", "api"]
+        );
         assert_eq!(tokenize("a I/O is ok"), ["is", "ok"]);
         assert_eq!(tokenize("PV = nRT v2"), ["pv", "nrt", "v2"]);
         assert!(tokenize("   ?!  ").is_empty());
@@ -242,7 +254,11 @@ mod tests {
         let mut map = HashMap::new();
         map.insert("entropy".to_string(), 0usize);
         map.insert("heat".to_string(), 1usize);
-        let vocab = Vocab { map, idf: vec![2.0, 1.5], dim: 2 };
+        let vocab = Vocab {
+            map,
+            idf: vec![2.0, 1.5],
+            dim: 2,
+        };
         let v = vocab.vectorize("entropy entropy heat");
         let norm = v.iter().map(|x| x * x).sum::<f64>().sqrt();
         assert!((norm - 1.0).abs() < 1e-9);
