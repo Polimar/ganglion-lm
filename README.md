@@ -139,6 +139,20 @@ Heavy training runs on a **single GPU node**; consumer nodes (e.g. 6× i3, 16 GB
 
 ## Quickstart
 
+**One command** (build + install + train + deploy a local 6-soma cluster):
+
+```bash
+git clone https://github.com/Polimar/ganglion-lm.git
+cd ganglion-lm
+./scripts/setup.sh                 # set GANGLION_BASE_PORT=51000 if 50050+ is busy
+# then start the API:
+./target/release/ganglion serve --map deploy/6nodes.yaml --host 0.0.0.0 --port 11434
+# stop the cluster later: ./scripts/teardown.sh
+```
+
+<details>
+<summary>Or run each step manually</summary>
+
 ```bash
 git clone https://github.com/Polimar/ganglion-lm.git
 cd ganglion-lm
@@ -166,6 +180,8 @@ curl -s localhost:11434/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -d '{"messages":[{"role":"user","content":"What is entropy in thermodynamics?"}]}' | jq
 ```
+
+</details>
 
 The response carries a `ganglion` extension showing which somas fired:
 
