@@ -1,0 +1,7 @@
+[toolchain]
+# Pin a recent stable toolchain. Several transitive dependencies (hashbrown,
+# clap_lex, getrandom, ...) require the `edition2024` cargo feature, which is
+# only available from Rust 1.85+. rustup auto-installs this toolchain on the
+# first cargo invocation.
+channel = "1.96.0"
+components = ["clippy", "rustfmt"]
